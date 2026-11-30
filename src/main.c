@@ -10,7 +10,11 @@
 
 //Maybe would like to do EventDispatcher instead of threads for multiple users
 void* handleClientConnection(void* args){
+
+	printf("CONNECTED\n");
 	int client_fd = *(int*)args;
+	free(args);
+
 	const char* response = "+PONG\r\n";
 	char buffer[1024];
 
@@ -19,7 +23,6 @@ void* handleClientConnection(void* args){
 		if(bytes_read < 0) break;
 		send(client_fd, response, strlen(response), 0);
 	}
-
 }
 
 // int g_server_fd;
@@ -70,8 +73,9 @@ int main() {
 	printf("Waiting for a client to connect...\n");
 	client_addr_len = sizeof(client_addr);
 	
-	int client_fd = accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
-	if(client_fd == -1){
+	int* client_fd = malloc(sizeof(int));
+	*client_fd = accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
+	if(*client_fd == -1){
 		printf("Accept Failed: %s \n", strerror(errno));
 		close(server_fd);
 		return 1;
@@ -79,9 +83,13 @@ int main() {
 	printf("Client connected\n");
 
 	pthread_t thread;
-	pthread_create(&thread, NULL, handleClientConnection, (void*)&client_fd);
-	pthread_join(thread, NULL);
+	if(pthread_create(&thread, NULL, handleClientConnection, client_fd) != 0){
+		perror("Thread creation failed");
+		close(*client_fd);
+		free(client_fd);
+	}
 	
+	// pthread_detach(thread);
 	close(server_fd);
 
 	return 0;
