@@ -6,6 +6,23 @@
 #include <string.h>
 #include <errno.h>
 #include <unistd.h>
+#include <pthread.h>
+
+//Maybe would like to do EventDispatcher instead of threads for multiple users
+void* handleClientConnection(void* args){
+	int client_fd = *(int*)args;
+	const char* response = "+PONG\r\n";
+	char buffer[1024];
+
+	while(1){
+		ssize_t bytes_read = recv(client_fd, buffer, sizeof(buffer), 0);
+		if(bytes_read < 0) break;
+		send(client_fd, response, strlen(response), 0);
+	}
+
+}
+
+// int g_server_fd;
 
 int main() {
 	// Disable output buffering
@@ -61,13 +78,9 @@ int main() {
 	}
 	printf("Client connected\n");
 
-	char buffer[1024];
-	const char* response = "+PONG\r\n";
-	while(1){
-		ssize_t bytes_read = recv(client_fd, buffer, sizeof(buffer), 0);
-		if(bytes_read < 0) break;
-		send(client_fd, response, strlen(response), 0);
-	}
+	pthread_t thread;
+	pthread_create(&thread, NULL, handleClientConnection, (void*)&client_fd);
+	pthread_join(thread, NULL);
 	
 	close(server_fd);
 
