@@ -1,7 +1,6 @@
 #include "parser.h"
 
 bool RESP_parser(char* input, size_t* pos, RESP_array* out){
-    printf("STRING: %s\n", input);
     int size = (int)(input[++*pos] - '0'); //skip * and then get size
     out->elements = malloc(size * sizeof(RESP_array_element));
     out->size = size;
@@ -11,6 +10,7 @@ bool RESP_parser(char* input, size_t* pos, RESP_array* out){
     while(input[*pos] != '\0' && array_pos < size){
         if(input[*pos] == '\r' || input[*pos] == '\n'){ 
             ++*pos;
+            continue;
         }
 
         switch(input[*pos]){
