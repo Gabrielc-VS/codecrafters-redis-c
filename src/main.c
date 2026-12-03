@@ -25,8 +25,8 @@ int main() {
 	// 	return 0;
 	// }
 
-	// RESP_ECHO(0, array);
 
+	// return 0;
 	setbuf(stdout, NULL);
 	setbuf(stderr, NULL);
 	
@@ -92,11 +92,9 @@ int main() {
 				}
 				if(array->elements[0].type == TYPE_STRING){
 					char* command = string_toupper(array->elements[0].val.sval->characters);
-					printf("Command: %s\n", command);
-					if(strcmp(command, "ECHO")){
-						printf("ENTER ECHO\n");
+					if(strstr(command, "ECHO")){
 						RESP_ECHO(client_fd, array);
-					} else if(strcmp(command, "PING")){
+					} else if(strstr(command, "PING")){
 						RESP_PING(client_fd);
 					}
 				}
