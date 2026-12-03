@@ -27,6 +27,10 @@ char* append_str(char* dest, const char* src){
 }
 
 string get_bulk_string(string input){
+	if(!input.characters){
+		string output = {.characters = NULL_BULK_STRING, .size = sizeof(NULL)};
+		return output;
+	}
 	char* characters = NULL;
 	int bulk_size = asprintf(&characters, "$%i\r\n%s\r\n", (int)input.size, input.characters);
 	string output = { .characters = characters, .size = bulk_size};
@@ -66,7 +70,7 @@ void RESP_SET(int client_fd, RESP_array* array){
 	g_key_value->key = key;
 	g_key_value->value = value;
 
-	const char* response = "+OK";
+	const char* response = "+OK\r\n";
 	send(client_fd, response, strlen(response), 0);
 }
 
@@ -75,10 +79,11 @@ void RESP_GET(int client_fd, RESP_array* array){
 	char* value = NULL;
 
 	if(strcmp(key, g_key_value->key)){
-		printf("KEY found");
 		value = g_key_value->value;
 	}
 
-	value ? send(client_fd, value, strlen(value), 0) : send(client_fd, NULL_BULK_STRING, strlen(NULL_BULK_STRING), 0);
-	
+	string input = {.characters = value, .size = sizeof(value)};
+	string response = get_bulk_string(input);
+
+	send(client_fd, response.characters, response.size, 0);
 }
