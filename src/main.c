@@ -30,10 +30,9 @@ int main() {
 
 	// array = malloc(sizeof(array));
 	// pos = 0;
-	// test_string = "*2\r\n$3\r\nGET\r\n$3\r\nfoo\r\n";
+	// test_string = "*2\r\n$3\r\nGET\r\n$10\r\nstrawberry\r\n";
 	// RESP_parser(test_string, &pos, array);
 	// RESP_GET(0, array);
-
 	// return 0;
 
 
@@ -104,12 +103,16 @@ int main() {
 				if(array->elements[0].type == TYPE_STRING){
 					char* command = string_toupper(array->elements[0].val.sval->characters);
 					if(strcmp(command, "ECHO") == 0){
+						printf("ECHO\n");
 						RESP_ECHO(client_fd, array);
 					} else if(strcmp(command, "PING") == 0){
+						printf("PING\n");
 						RESP_PING(client_fd);
 					} else if(strcmp(command, "SET") == 0){
+						printf("SET\n");
 						RESP_SET(client_fd, array);
 					} else if(strcmp(command, "GET") == 0){
+						printf("GET\n");
 						RESP_GET(client_fd, array);
 					}
 				}

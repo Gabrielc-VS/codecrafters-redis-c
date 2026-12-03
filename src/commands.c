@@ -73,8 +73,9 @@ void RESP_SET(int client_fd, RESP_array* array){
 
 	const char* response = "+OK\r\n";
 
-	// printf("KEY: %s\n", g_key_value->key);
-	// printf("VALUE: %s\n", g_key_value->value);
+	printf("SET\n");
+	printf("KEY: %s\n", g_key_value->key);
+	printf("VALUE: %s\n", g_key_value->value);
 
 	send(client_fd, response, strlen(response), 0);
 }
@@ -84,11 +85,18 @@ void RESP_GET(int client_fd, RESP_array* array){
 	char* value = NULL;
 
 	if(strcmp(key, g_key_value->key) == 0){
+		printf("TRUE\n");
 		value = g_key_value->value;
 	}
 
+	printf("GET\n");
+	printf("KEY: %s\n", key);
+	printf("VALUE: %s\n", value);
+
 	string input = {.characters = value, .size = sizeof(value)};
 	string response = get_bulk_string(input);
+
+	strcmp(response.characters, "$5\r\ngrape\r\n") ? printf("TRUE\n") : printf("FALSE\n");
 
 	send(client_fd, response.characters, response.size, 0);
 }
