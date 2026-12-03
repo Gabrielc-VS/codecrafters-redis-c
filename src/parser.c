@@ -54,6 +54,8 @@ bool RESP_parser(char* input, size_t* pos, RESP_array* out){
                 return false;
         }
     }
+
+    return true;
 }
 
 bool RESP_bulk_string_parser(char* input, size_t* pos, string* out){
