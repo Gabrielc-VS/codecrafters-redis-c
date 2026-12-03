@@ -1,6 +1,7 @@
 #include "parser.h"
 
-b8 RESP_parser(char* input, size_t* pos, RESP_array* out){
+bool RESP_parser(char* input, size_t* pos, RESP_array* out){
+    printf("STRING: %s\n", input);
     int size = (int)(input[++*pos] - '0'); //skip * and then get size
     out->elements = malloc(size * sizeof(RESP_array_element));
     out->size = size;
@@ -9,45 +10,50 @@ b8 RESP_parser(char* input, size_t* pos, RESP_array* out){
     size_t array_pos = 0;
     while(input[*pos] != '\0' && array_pos < size){
         if(input[*pos] == '\r' || input[*pos] == '\n'){ 
-
             ++*pos;
-        }else if(input[*pos] == '*'){ //array
+        }
 
-            RESP_array* nested_array = malloc(sizeof(RESP_array));
-            if(!RESP_parser(input, pos, nested_array)){
-                return FALSE;
-            }
-            out->elements[array_pos].type = TYPE_ARRAY;
-            out->elements[array_pos].val.nested_array = nested_array;
-            array_pos++;
+        switch(input[*pos]){
+            case '*':
+                RESP_array* nested_array = malloc(sizeof(RESP_array));
+                if(!RESP_parser(input, pos, nested_array)){
+                    return false;
+                }
+                out->elements[array_pos].type = TYPE_ARRAY;
+                out->elements[array_pos].val.nested_array = nested_array;
+                array_pos++;
 
-        } else if(input[*pos] == '$'){ //string
-            string* output_string = malloc(sizeof(string));
-            if(!RESP_string_parser(input, pos, output_string)){
-                return FALSE;
-            }
+                break;
+            case '$':
+                string* output_string = malloc(sizeof(string));
+                if(!RESP_bulk_string_parser(input, pos, output_string)){
+                    return false;
+                }
 
-            out->elements[array_pos].type = TYPE_STRING;
-            out->elements[array_pos].val.sval = output_string;
-            array_pos++;
+                out->elements[array_pos].type = TYPE_STRING;
+                out->elements[array_pos].val.sval = output_string;
+                array_pos++;
 
-        } else if(input[*pos] == ':'){ //int
-            int* output_int = malloc(sizeof(int));
-            if(!RESP_int_parser(input, pos, output_int)){
-                return FALSE;
-            }
+                break;
+            case ':':
+                int* output_int = malloc(sizeof(int));
+                if(!RESP_int_parser(input, pos, output_int)){
+                    return false;
+                }
 
-            out->elements[array_pos].type = TYPE_INT;
-            out->elements[array_pos].val.ival = output_int;
-            array_pos++;
+                out->elements[array_pos].type = TYPE_INT;
+                out->elements[array_pos].val.ival = output_int;
+                array_pos++;
 
-        } else {
-            printf("Trouble char: %c\n", input[*pos]);
+                break;
+            default:
+                printf("Trouble char: %c\n", input[*pos]);
+                return false;
         }
     }
 }
 
-b8 RESP_string_parser(char* input, size_t* pos, string* out){
+bool RESP_bulk_string_parser(char* input, size_t* pos, string* out){
     
     int size = (int)(input[++*pos] - '0');
 
@@ -64,13 +70,20 @@ b8 RESP_string_parser(char* input, size_t* pos, string* out){
         out->characters[string_pos++] = input[(*pos)++];
     }
     out->characters[string_pos] = '\0';
-    return TRUE;
+    return true;
 }
 
-b8 RESP_int_parser(char* input, size_t* pos, int* out){
+bool RESP_int_parser(char* input, size_t* pos, int* out){
     *out = (int)input[++*pos];
     
-    return TRUE;
+    return true;
+}
+
+bool RESP_bool_parser(char* input, size_t* pos, bool* out){
+
+
+
+    return true;
 }
 
 void RESP_array_cleanup(RESP_array* array){
