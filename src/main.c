@@ -16,7 +16,7 @@
 int main() {
 	// Disable output buffering
 
-	// char* test_string = "*2\r\n$4\r\nECHO\r\n$3\r\nhey\r\n";
+	// char* test_string = "*3\r\n$3\r\nSET\r\n$3\r\nfoo\r\n$3\r\nbar\r\n";
 	// RESP_array* array = malloc(sizeof(RESP_array));
 	// size_t pos = 0;
 	// if(!RESP_parser(test_string, &pos, array)){
@@ -24,6 +24,10 @@ int main() {
 	// 	free(array);
 	// 	return 0;
 	// }
+
+	
+
+	// return 0;
 
 
 	// return 0;

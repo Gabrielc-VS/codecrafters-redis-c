@@ -62,15 +62,20 @@ void RESP_ECHO(int client_fd, RESP_array* array){ //this currently only encodes 
 }
 
 void RESP_SET(int client_fd, RESP_array* array){
+	if(array->size < 3){
+		printf("Unable to set, not enough arguments\n");
+		return;
+	}
 	g_key_value = malloc(sizeof(key_value));
 
-	char* key = array->elements[1].val.sval->characters;
-	char* value = array->elements[2].val.sval->characters;
-
-	g_key_value->key = key;
-	g_key_value->value = value;
+	asprintf(&g_key_value->key, "%s", array->elements[1].val.sval->characters);
+	asprintf(&g_key_value->value, "%s", array->elements[2].val.sval->characters);
 
 	const char* response = "+OK\r\n";
+
+	printf("KEY: %s\n", g_key_value->key);
+	printf("VALUE: %s\n", g_key_value->value);
+
 	send(client_fd, response, strlen(response), 0);
 }
 
