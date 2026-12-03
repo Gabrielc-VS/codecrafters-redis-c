@@ -39,9 +39,9 @@ string get_bulk_string(string input){
 		characters[i+4] = input.characters[i];
 	}
 
-	characters[bulk_size-3] = '\r';
-	characters[bulk_size-2] = '\n';
-	characters[bulk_size-1] = '\0'; //not sure about this null termination
+	characters[bulk_size-2] = '\r';
+	characters[bulk_size-1] = '\n';
+	characters[bulk_size] = '\0'; //not sure about this null termination
 
 	return output;
 }
@@ -55,7 +55,7 @@ void RESP_ECHO(int client_fd, RESP_array* array){ //this currently only encodes 
 	size_t size = array->size;
 	char* message = NULL;
 
-	for(int i = 0; i < size; i++){
+	for(int i = 1; i < size; i++){
 		if(array->elements[i].type){
 			string bulk_string = get_bulk_string(*array->elements[i].val.sval);
 			if(!(message = append_str(message, bulk_string.characters))){
@@ -65,7 +65,7 @@ void RESP_ECHO(int client_fd, RESP_array* array){ //this currently only encodes 
 		}
 	}
 
-
+	printf("Echo message: %s\n", message);
 	send(client_fd, message, strlen(message), 0);
 	free(message);
 }

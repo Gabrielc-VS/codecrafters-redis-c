@@ -25,6 +25,8 @@ int main() {
 	// 	return 0;
 	// }
 
+	// RESP_ECHO(0, array);
+
 	setbuf(stdout, NULL);
 	setbuf(stderr, NULL);
 	
