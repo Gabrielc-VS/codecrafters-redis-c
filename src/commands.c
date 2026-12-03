@@ -73,8 +73,8 @@ void RESP_SET(int client_fd, RESP_array* array){
 
 	const char* response = "+OK\r\n";
 
-	printf("KEY: %s\n", g_key_value->key);
-	printf("VALUE: %s\n", g_key_value->value);
+	// printf("KEY: %s\n", g_key_value->key);
+	// printf("VALUE: %s\n", g_key_value->value);
 
 	send(client_fd, response, strlen(response), 0);
 }
