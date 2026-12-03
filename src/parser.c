@@ -1,7 +1,21 @@
 #include "parser.h"
 
+int extract_int(char* input, size_t* pos){
+    ++(*pos); //skip type identifier
+    int output = 0;
+    while(input[*pos] != '\r'){
+        int current_num = (int)(input[*pos] -'0');
+
+        output *= 10;
+        output += current_num;
+        ++(*pos);
+    }
+
+    return output;
+}
+
 bool RESP_parser(char* input, size_t* pos, RESP_array* out){
-    int size = (int)(input[++*pos] - '0'); //skip * and then get size
+    int size = extract_int(input, pos); //skip * and then get size
     out->elements = malloc(size * sizeof(RESP_array_element));
     out->size = size;
     
@@ -60,7 +74,7 @@ bool RESP_parser(char* input, size_t* pos, RESP_array* out){
 
 bool RESP_bulk_string_parser(char* input, size_t* pos, string* out){
     
-    int size = (int)(input[++*pos] - '0');
+    int size = extract_int(input, pos);
 
     out->characters = malloc(size+1);
     out->size = size;
@@ -79,7 +93,7 @@ bool RESP_bulk_string_parser(char* input, size_t* pos, string* out){
 }
 
 bool RESP_int_parser(char* input, size_t* pos, int* out){
-    *out = (int)input[++*pos];
+    *out = extract_int(input, pos);
     
     return true;
 }
