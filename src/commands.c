@@ -27,12 +27,12 @@ char* append_str(char* dest, const char* src){
 }
 
 string get_bulk_string(string input){
-	if(!input.characters){
-		string output = {.characters = NULL_BULK_STRING, .size = sizeof(NULL)};
+	if(input.characters == NULL){
+		string output = {.characters = NULL_BULK_STRING, .size = sizeof(NULL_BULK_STRING)};
 		return output;
 	}
 	char* characters = NULL;
-	int bulk_size = asprintf(&characters, "$%i\r\n%s\r\n", (int)input.size, input.characters);
+	int bulk_size = asprintf(&characters, "$%i\r\n%.s\r\n", (int)input.size, input.characters);
 	string output = { .characters = characters, .size = bulk_size};
 	return output;
 }
