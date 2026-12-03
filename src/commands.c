@@ -26,23 +26,9 @@ char* append_str(char* dest, const char* src){
 }
 
 string get_bulk_string(string input){
-	int bulk_size = 2+2+input.size+2; //2 for size, /2 for \r\n, 2 for\r\n
-	char* characters = malloc(bulk_size);
+	char* characters = NULL;
+	int bulk_size = asprintf(&characters, "$%i\r\n%s\r\n", (int)input.size, input.characters);
 	string output = { .characters = characters, .size = bulk_size};
-
-	characters[0] = '$';
-	characters[1] = (char)(input.size + '0');
-	characters[2] = '\r';
-	characters[3] =  '\n';
-	
-	for(size_t i = 0; i < input.size; i++){
-		characters[i+4] = input.characters[i];
-	}
-
-	characters[bulk_size-2] = '\r';
-	characters[bulk_size-1] = '\n';
-	// characters[bulk_size] = '\0'; //not sure about this null termination
-
 	return output;
 }
 
@@ -56,6 +42,7 @@ void RESP_ECHO(int client_fd, RESP_array* array){ //this currently only encodes 
 	char* message = NULL;
 
 	for(int i = 1; i < size; i++){
+		printf("ECHO LOOP\n");
 		if(array->elements[i].type){
 			string bulk_string = get_bulk_string(*array->elements[i].val.sval);
 			if(!(message = append_str(message, bulk_string.characters))){
