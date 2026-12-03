@@ -94,6 +94,7 @@ int main() {
 					char* command = string_toupper(array->elements[0].val.sval->characters);
 					printf("Command: %s\n", command);
 					if(strcmp(command, "ECHO")){
+						printf("ENTER ECHO\n");
 						RESP_ECHO(client_fd, array);
 					} else if(strcmp(command, "PING")){
 						RESP_PING(client_fd);
