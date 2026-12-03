@@ -83,7 +83,7 @@ void RESP_GET(int client_fd, RESP_array* array){
 	char* key = array->elements[1].val.sval->characters;
 	char* value = NULL;
 
-	if(strcmp(key, g_key_value->key)){
+	if(strcmp(key, g_key_value->key) == 0){
 		value = g_key_value->value;
 	}
 

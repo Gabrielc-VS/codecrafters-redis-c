@@ -16,18 +16,25 @@
 int main() {
 	// Disable output buffering
 
-	// char* test_string = "*3\r\n$3\r\nSET\r\n$3\r\nfoo\r\n$3\r\nbar\r\n";
-	// RESP_array* array = malloc(sizeof(RESP_array));
-	// size_t pos = 0;
-	// if(!RESP_parser(test_string, &pos, array)){
-	// 	printf("Parser Failure\n");
-	// 	free(array);
-	// 	return 0;
-	// }
+	char* test_string = "*3\r\n$3\r\nSET\r\n$3\r\nfoo\r\n$3\r\nbar\r\n";
+	RESP_array* array = malloc(sizeof(RESP_array));
+	size_t pos = 0;
+	if(!RESP_parser(test_string, &pos, array)){
+		printf("Parser Failure\n");
+		free(array);
+		return 0;
+	}
 
-	
+	RESP_SET(0, array);
+	free(array);
 
-	// return 0;
+	array = malloc(sizeof(array));
+	pos = 0;
+	test_string = "*2\r\n$3\r\nGET\r\n$3\r\nfoo\r\n";
+	RESP_parser(test_string, &pos, array);
+	RESP_GET(0, array);
+
+	return 0;
 
 
 	// return 0;
@@ -96,13 +103,13 @@ int main() {
 				}
 				if(array->elements[0].type == TYPE_STRING){
 					char* command = string_toupper(array->elements[0].val.sval->characters);
-					if(strstr(command, "ECHO")){
+					if(strcmp(command, "ECHO") == 0){
 						RESP_ECHO(client_fd, array);
-					} else if(strstr(command, "PING")){
+					} else if(strcmp(command, "PING") == 0){
 						RESP_PING(client_fd);
-					} else if(strstr(command, "SET")){
+					} else if(strcmp(command, "SET") == 0){
 						RESP_SET(client_fd, array);
-					} else if(strstr(command, "GET")){
+					} else if(strcmp(command, "GET") == 0){
 						RESP_GET(client_fd, array);
 					}
 				}
