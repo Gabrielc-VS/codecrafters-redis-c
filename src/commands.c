@@ -41,7 +41,7 @@ string get_bulk_string(string input){
 
 	characters[bulk_size-2] = '\r';
 	characters[bulk_size-1] = '\n';
-	characters[bulk_size] = '\0'; //not sure about this null termination
+	// characters[bulk_size] = '\0'; //not sure about this null termination
 
 	return output;
 }
@@ -65,7 +65,6 @@ void RESP_ECHO(int client_fd, RESP_array* array){ //this currently only encodes 
 		}
 	}
 
-	printf("Echo message: %s\n", message);
 	send(client_fd, message, strlen(message), 0);
 	free(message);
 }
