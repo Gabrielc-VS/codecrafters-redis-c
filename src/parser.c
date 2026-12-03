@@ -17,6 +17,7 @@ bool RESP_parser(char* input, size_t* pos, RESP_array* out){
             case '*':
                 RESP_array* nested_array = malloc(sizeof(RESP_array));
                 if(!RESP_parser(input, pos, nested_array)){
+				    printf("Nested array parser failure\n");
                     return false;
                 }
                 out->elements[array_pos].type = TYPE_ARRAY;
@@ -27,6 +28,7 @@ bool RESP_parser(char* input, size_t* pos, RESP_array* out){
             case '$':
                 string* output_string = malloc(sizeof(string));
                 if(!RESP_bulk_string_parser(input, pos, output_string)){
+                    printf("Bulk string parser failure\n");
                     return false;
                 }
 
@@ -38,6 +40,7 @@ bool RESP_parser(char* input, size_t* pos, RESP_array* out){
             case ':':
                 int* output_int = malloc(sizeof(int));
                 if(!RESP_int_parser(input, pos, output_int)){
+                    printf("Int parser failure\n");
                     return false;
                 }
 
