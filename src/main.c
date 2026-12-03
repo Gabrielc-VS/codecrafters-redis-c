@@ -11,6 +11,8 @@
 
 #include "commands.h"
 
+#define BUF_SIZE 1024
+
 int main() {
 	// Disable output buffering
 	setbuf(stdout, NULL);
@@ -63,10 +65,10 @@ int main() {
 		pid_t pid = fork();
 		if(pid == 0){
 			assert(close(server_fd) == 0);
-			char* buffer = malloc(1024);
+			char* buffer = malloc(BUF_SIZE);
 
 			ssize_t bytes_read;
-			while((bytes_read = recv(client_fd, buffer, sizeof(buffer), 0)) != 0){
+			while((bytes_read = recv(client_fd, buffer, BUF_SIZE, 0)) != 0){
 				printf("BUFFER: %s\n", buffer);
 				RESP_array* array = malloc(sizeof(RESP_array));
 				size_t pos = 0;
