@@ -1,4 +1,5 @@
 #include "commands.h"
+key_value* g_key_value = NULL;
 
 char* string_toupper(char* input){
     int size = strlen(input);
@@ -54,4 +55,30 @@ void RESP_ECHO(int client_fd, RESP_array* array){ //this currently only encodes 
 
 	send(client_fd, message, strlen(message), 0);
 	free(message);
+}
+
+void RESP_SET(int client_fd, RESP_array* array){
+	g_key_value = malloc(sizeof(key_value));
+
+	char* key = array->elements[1].val.sval->characters;
+	char* value = array->elements[2].val.sval->characters;
+
+	g_key_value->key = key;
+	g_key_value->value = value;
+
+	const char* response = "+OK";
+	send(client_fd, response, strlen(response), 0);
+}
+
+void RESP_GET(int client_fd, RESP_array* array){
+	char* key = array->elements[1].val.sval->characters;
+	char* value = NULL;
+
+	if(strcmp(key, g_key_value->key)){
+		printf("KEY found");
+		value = g_key_value->value;
+	}
+
+	value ? send(client_fd, value, strlen(value), 0) : send(client_fd, NULL_BULK_STRING, strlen(NULL_BULK_STRING), 0);
+	
 }

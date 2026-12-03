@@ -96,6 +96,10 @@ int main() {
 						RESP_ECHO(client_fd, array);
 					} else if(strstr(command, "PING")){
 						RESP_PING(client_fd);
+					} else if(strstr(command, "SET")){
+						RESP_SET(client_fd, array);
+					} else if(strstr(command, "GET")){
+						RESP_GET(client_fd, array);
 					}
 				}
 
