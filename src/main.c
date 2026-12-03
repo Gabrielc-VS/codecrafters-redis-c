@@ -67,9 +67,9 @@ int main() {
 
 			ssize_t bytes_read;
 			while((bytes_read = recv(client_fd, buffer, sizeof(buffer), 0)) != 0){
-				RESP_array* array = { 0 };
-				size_t* pos = 0;
-				if(!RESP_parser(buffer, pos, array)){
+				RESP_array* array = malloc(sizeof(RESP_array));
+				size_t pos = 0;
+				if(!RESP_parser(buffer, &pos, array)){
 					printf("Parser Failure\n");
 					free(array);
 					free(buffer);
