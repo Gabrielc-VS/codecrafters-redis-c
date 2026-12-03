@@ -32,7 +32,7 @@ string get_bulk_string(string input){
 		return output;
 	}
 	char* characters = NULL;
-	int bulk_size = asprintf(&characters, "$%i\r\n%.s\r\n", (int)input.size, input.characters);
+	int bulk_size = asprintf(&characters, "$%i\r\n%.*s\r\n", (int)input.size, (int)input.size, input.characters);
 	string output = { .characters = characters, .size = bulk_size};
 	return output;
 }
@@ -47,7 +47,6 @@ void RESP_ECHO(int client_fd, RESP_array* array){ //this currently only encodes 
 	char* message = NULL;
 
 	for(int i = 1; i < size; i++){
-		printf("ECHO LOOP\n");
 		if(array->elements[i].type){
 			string bulk_string = get_bulk_string(*array->elements[i].val.sval);
 			if(!(message = append_str(message, bulk_string.characters))){
@@ -73,10 +72,6 @@ void RESP_SET(int client_fd, RESP_array* array){
 
 	const char* response = "+OK\r\n";
 
-	// printf("SET\n");
-	// printf("KEY: %s\n", g_key_value->key);
-	// printf("VALUE: %s\n", g_key_value->value);
-
 	send(client_fd, response, strlen(response), 0);
 }
 
@@ -85,20 +80,11 @@ void RESP_GET(int client_fd, RESP_array* array){
 	char* value = NULL;
 
 	if(strcmp(key, g_key_value->key) == 0){
-		// printf("TRUE\n");
 		value = g_key_value->value;
 	}
 
-	// printf("GET\n");
-	// printf("KEY: %s\n", key);
-	// printf("VALUE: %s\n", value);
-
-	string input = {.characters = value, .size = sizeof(value)};
+	string input = {.characters = value, .size = strlen(value)};
 	string response = get_bulk_string(input);
-
-	printf("response: %s\n", response.characters);
-
-	// strcmp(response.characters, "$5\r\ngrape\r\n") ? printf("TRUE\n") : printf("FALSE\n");
 
 	send(client_fd, response.characters, strlen(response.characters), 0);
 }
