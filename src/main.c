@@ -92,7 +92,7 @@ int main() {
 				}
 				if(array->elements[0].type == TYPE_STRING){
 					char* command = string_toupper(array->elements[0].val.sval->characters);
-
+					printf("Command: %s\n", command);
 					if(strcmp(command, "ECHO")){
 						RESP_ECHO(client_fd, array);
 					} else if(strcmp(command, "PING")){
